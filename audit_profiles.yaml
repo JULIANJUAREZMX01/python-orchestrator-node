@@ -1,0 +1,158 @@
+# Audit Profiles — pre-configured audit combinations
+# Updated 2026-02-22
+
+profiles:
+  # Quick scan — fast overview
+  quick:
+    name: "Quick Scan"
+    description: "Fast health check (5-10 min)"
+    audits:
+      - tool: "dependencies"
+        enabled: true
+        params:
+          check_outdated: true
+          check_vulns: true
+          depth: 1
+
+      - tool: "security"
+        enabled: true
+        params:
+          check_secrets: true
+          check_ssl: false
+          check_dependencies: true
+
+    reporters:
+      - format: "json"
+        output: "reports/quick-scan-{timestamp}.json"
+      - format: "markdown"
+        output: "reports/quick-scan-{timestamp}.md"
+
+  # Standard audit — comprehensive
+  standard:
+    name: "Standard Audit"
+    description: "Full audit suite (20-30 min)"
+    audits:
+      - tool: "architecture"
+        enabled: true
+        params:
+          analyze_layers: true
+          check_isolation: true
+          generate_graph: true
+
+      - tool: "dependencies"
+        enabled: true
+        params:
+          check_outdated: true
+          check_vulns: true
+          depth: 2
+          check_licenses: true
+
+      - tool: "security"
+        enabled: true
+        params:
+          check_secrets: true
+          check_ssl: true
+          check_dependencies: true
+          check_hardcoding: true
+
+      - tool: "performance"
+        enabled: true
+        params:
+          profile_cpu: true
+          profile_memory: true
+          sample_time: 60
+
+    reporters:
+      - format: "json"
+        output: "reports/standard-audit-{timestamp}.json"
+      - format: "html"
+        output: "reports/standard-audit-{timestamp}.html"
+      - format: "markdown"
+        output: "reports/standard-audit-{timestamp}.md"
+
+  # Deep analysis — exhaustive
+  deep:
+    name: "Deep Analysis"
+    description: "Comprehensive review with WASM migration (45-60 min)"
+    audits:
+      - tool: "architecture"
+        enabled: true
+        params:
+          analyze_layers: true
+          check_isolation: true
+          generate_graph: true
+          full_trace: true
+
+      - tool: "dependencies"
+        enabled: true
+        params:
+          check_outdated: true
+          check_vulns: true
+          depth: 3
+          check_licenses: true
+          audit_tree: true
+
+      - tool: "security"
+        enabled: true
+        params:
+          check_secrets: true
+          check_ssl: true
+          check_dependencies: true
+          check_hardcoding: true
+          deep_scan: true
+
+      - tool: "performance"
+        enabled: true
+        params:
+          profile_cpu: true
+          profile_memory: true
+          profile_io: true
+          sample_time: 300
+
+      - tool: "wasm_migration"
+        enabled: true
+        params:
+          identify_candidates: true
+          estimate_speedup: true
+          generate_plan: true
+
+    reporters:
+      - format: "json"
+        output: "reports/deep-analysis-{timestamp}.json"
+      - format: "html"
+        output: "reports/deep-analysis-{timestamp}.html"
+      - format: "pdf"
+        output: "reports/deep-analysis-{timestamp}.pdf"
+      - format: "markdown"
+        output: "reports/deep-analysis-{timestamp}.md"
+
+# Scheduled Audits
+schedules:
+  daily:
+    profile: "quick"
+    cron: "0 2 * * *"  # 2 AM every day
+    notify: ["slack"]
+
+  weekly:
+    profile: "standard"
+    cron: "0 3 * * 0"  # 3 AM every Sunday
+    notify: ["slack", "email"]
+
+  monthly:
+    profile: "deep"
+    cron: "0 4 1 * *"  # 4 AM first day of month
+    notify: ["slack", "email", "github"]
+
+# Event-based Triggers
+triggers:
+  on_dependency_update:
+    profile: "quick"
+    tools: ["dependencies", "security"]
+
+  on_security_alert:
+    profile: "standard"
+    tools: ["security", "dependencies"]
+
+  on_performance_regression:
+    profile: "standard"
+    tools: ["performance", "architecture"]

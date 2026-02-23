@@ -1,0 +1,94 @@
+# WASM Migration Rules — criteria for identifying Rust→WASM migration opportunities
+# Updated 2026-02-22
+
+rules:
+  # Function characteristics
+  cpu_intensive:
+    name: "CPU-Intensive Functions"
+    criteria:
+      - loops_count: "> 1000"
+      - complexity: "> 50"
+      - operations_per_sec: "> 1000000"
+    speedup_estimate: "10-100x"
+    priority: "high"
+
+  math_heavy:
+    name: "Mathematical Operations"
+    criteria:
+      - uses: ["numpy", "scipy", "math"]
+      - operations: ["matrix", "fourier", "statistics"]
+    speedup_estimate: "5-50x"
+    priority: "high"
+
+  string_processing:
+    name: "String Processing"
+    criteria:
+      - regex_count: "> 10"
+      - string_ops: "> 100"
+    speedup_estimate: "3-20x"
+    priority: "medium"
+
+  graphics_rendering:
+    name: "Graphics & Rendering"
+    criteria:
+      - uses: ["opencv", "pillow", "matplotlib"]
+      - operations: ["image", "video", "3d"]
+    speedup_estimate: "5-30x"
+    priority: "high"
+
+  crypto:
+    name: "Cryptography"
+    criteria:
+      - uses: ["cryptography", "hashlib", "nacl"]
+      - operations: ["encrypt", "decrypt", "hash"]
+    speedup_estimate: "2-10x"
+    priority: "high"
+
+  # Anti-patterns — not suitable for WASM
+  unsuitable:
+    - name: "I/O Bound"
+      reason: "WASM better for CPU-bound tasks"
+      markers: ["file_operations", "network_calls", "database_queries"]
+
+    - name: "Heavy Memory"
+      reason: "WASM has memory constraints"
+      markers: ["large_datasets", "> 100MB"]
+
+    - name: "System Calls"
+      reason: "Limited system access in WASM"
+      markers: ["os.system", "subprocess", "system_calls"]
+
+# Candidate Scoring
+scoring:
+  base: 0
+  cpu_intensive: +30
+  math_heavy: +25
+  graphics_rendering: +20
+  string_processing: +15
+  crypto: +15
+
+  # Reduction for unsuitable
+  unsuitable: -100
+  large_memory: -20
+  heavy_io: -25
+
+thresholds:
+  high_priority: 70  # > 70 = high priority candidate
+  medium_priority: 50  # 50-70 = medium
+  low_priority: 30  # < 30 = low/not suitable
+
+# Migration Estimation
+estimates:
+  small_function: "2-4 hours"  # < 100 LOC
+  medium_function: "1-2 days"  # 100-500 LOC
+  large_module: "3-7 days"  # > 500 LOC
+  refactoring: "1-3 hours"  # Language idiom adjustments
+
+# Common Patterns Detected
+patterns:
+  numpy_arrays: "High WASM candidate — use ndarray crate"
+  regex: "Medium WASM candidate — use regex crate"
+  image_processing: "High WASM candidate — use image crate"
+  json_parsing: "Low WASM candidate — JSON overhead"
+  database_access: "Not suitable — I/O bound"
+  api_calls: "Not suitable — Network latency dominates"

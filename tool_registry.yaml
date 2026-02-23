@@ -1,0 +1,105 @@
+# Tool Registry — available audit tools and analyzers
+# Updated 2026-02-22
+
+tools:
+  # Architecture Audits
+  architecture:
+    name: "Architecture Auditor"
+    description: "Analyzes project structure, layer isolation, and dependency graphs"
+    module: "audit_modules.architecture_audit"
+    class: "ArchitectureAuditor"
+    version: "1.0.0"
+    enabled: true
+    tags: ["audit", "architecture", "structure"]
+
+  # Dependency Audits
+  dependencies:
+    name: "Dependency Analyzer"
+    description: "Checks for outdated packages, security vulnerabilities, lock file consistency"
+    module: "audit_modules.dependency_audit"
+    class: "DependencyAuditor"
+    version: "1.0.0"
+    enabled: true
+    tags: ["audit", "dependencies", "security"]
+    sources:
+      - pyproject.toml
+      - poetry.lock
+      - requirements.txt
+      - package.json
+      - Cargo.toml
+
+  # Security Audits
+  security:
+    name: "Security Scanner"
+    description: "Detects vulnerabilities, CVEs, hardcoded secrets, SSL/TLS issues"
+    module: "audit_modules.security_audit"
+    class: "SecurityAuditor"
+    version: "1.0.0"
+    enabled: true
+    tags: ["audit", "security", "vulnerabilities"]
+    integrations:
+      - name: "nvd"
+        url: "https://nvd.nist.gov/vuln"
+      - name: "snyk"
+        url: "https://snyk.io/vuln"
+
+  # Performance Audits
+  performance:
+    name: "Performance Profiler"
+    description: "Measures CPU, memory, I/O patterns, query efficiency"
+    module: "audit_modules.performance_audit"
+    class: "PerformanceAuditor"
+    version: "1.0.0"
+    enabled: true
+    tags: ["audit", "performance", "profiling"]
+
+  # Social Listening
+  social_listener:
+    name: "Social Event Listener"
+    description: "Monitors Twitter, Slack, GitHub for relevant events, trends, alerts"
+    module: "listeners.social_listener"
+    class: "SocialListener"
+    version: "1.0.0"
+    enabled: true
+    tags: ["listener", "social", "events"]
+    sources:
+      - twitter
+      - slack
+      - github
+      - hacker_news
+
+  # WASM Migration Analyzer
+  wasm_migration:
+    name: "WASM Migration Analyzer"
+    description: "Identifies Rust code suitable for WASM compilation, migration opportunities"
+    module: "analyzers.wasm_migration"
+    class: "WASMMigrationAnalyzer"
+    version: "1.0.0"
+    enabled: true
+    tags: ["analyzer", "wasm", "rust"]
+
+# Report Formats Available
+reporters:
+  json:
+    name: "JSON Reporter"
+    module: "reporters.json_reporter"
+    class: "JSONReporter"
+    enabled: true
+
+  html:
+    name: "HTML Reporter"
+    module: "reporters.html_reporter"
+    class: "HTMLReporter"
+    enabled: true
+
+  pdf:
+    name: "PDF Reporter"
+    module: "reporters.pdf_reporter"
+    class: "PDFReporter"
+    enabled: true
+
+  markdown:
+    name: "Markdown Reporter"
+    module: "reporters.markdown_reporter"
+    class: "MarkdownReporter"
+    enabled: true
